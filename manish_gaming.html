@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>Manish Gaming</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101827;color:#f8fafc;font-family:system-ui,Arial,sans-serif}
+header{text-align:center;padding:28px 16px;background:linear-gradient(135deg,#172554,#6d28d9)}
+h1{margin:0;font-size:2rem}header p{margin:8px 0 0;color:#ddd6fe}
+main{max-width:900px;margin:auto;padding:18px}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}
+.card{background:#1e293b;border:1px solid #334155;border-radius:16px;padding:16px;text-align:center}
+.card .emoji{font-size:2.4rem}.card h2{font-size:1.05rem;margin:8px 0}
+button{border:0;border-radius:10px;padding:11px 15px;background:#8b5cf6;color:white;font-weight:700;font-size:1rem;cursor:pointer}
+button:active{transform:scale(.98)}.gamebox{display:none;margin-top:18px;padding:18px;background:#1e293b;border:1px solid #475569;border-radius:16px}
+.gamebox h2{margin-top:0}.muted{color:#cbd5e1}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+#tapTarget{width:100%;height:180px;background:#334155;border-radius:12px;display:grid;place-items:center;font-size:1.2rem;margin:12px 0;touch-action:manipulation}
+#tapTarget.ready{background:#15803d}#tapTarget.wait{background:#b45309}
+#memory{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.tile{min-height:58px;font-size:1.5rem;background:#334155}
+#snake{background:#0b1220;width:100%;max-width:320px;border-radius:10px;display:block;margin:12px auto}
+.dpad{display:grid;grid-template-columns:repeat(3,54px);gap:5px;justify-content:center}
+.dpad button{padding:10px}
+footer{text-align:center;padding:20px;color:#94a3b8;font-size:.9rem}
+</style>
+</head>
+<body>
+<header><h1>🎮 Manish Gaming</h1><p>खेलो • मज़े करो • अपना स्कोर बनाओ</p></header>
+<main>
+<p class="muted">अपना पसंदीदा गेम चुनो। यह शुरुआती गेमिंग वेबसाइट मोबाइल पर भी चलती है।</p>
+<section class="games">
+<div class="card"><div class="emoji">⚡</div><h2>Tap Challenge</h2><button onclick="openGame('tap')">खेलो</button></div>
+<div class="card"><div class="emoji">🧠</div><h2>Memory Match</h2><button onclick="openGame('memory')">खेलो</button></div>
+<div class="card"><div class="emoji">🐍</div><h2>Snake Game</h2><button onclick="openGame('snake')">खेलो</button></div>
+<div class="card"><div class="emoji">❓</div><h2>Quiz Game</h2><button onclick="openGame('quiz')">खेलो</button></div>
+</section>
+
+<section id="tap" class="gamebox"><h2>⚡ Tap Challenge</h2><p class="muted">हरा होने पर जल्दी से टैप करो।</p><div id="tapTarget" onclick="tapClick()">शुरू दबाओ</div><div class="row"><button onclick="tapStart()">शुरू</button><span id="tapResult" aria-live="polite">तैयार?</span></div></section>
+
+<section id="memory" class="gamebox"><h2>🧠 Memory Match</h2><p class="muted">एक जैसे दो इमोजी ढूँढो।</p><div id="memory"></div><p id="memoryScore">मिले हुए जोड़े: 0 / 6</p><button onclick="memoryStart()">फिर से खेलो</button></section>
+
+<section id="snake" class="gamebox"><h2>🐍 Snake Game</h2><p class="muted">तीर वाले बटन से साँप चलाओ और लाल खाना खाओ।</p><canvas id="snake" width="320" height="320"></canvas><div class="dpad"><span></span><button onclick="setDir(0,-1)">⬆️</button><span></span><button onclick="setDir(-1,0)">⬅️</button><button onclick="snakeStart()">▶️</button><button onclick="setDir(1,0)">➡️</button><span></span><button onclick="setDir(0,1)">⬇️</button><span></span></div><p id="snakeScore">स्कोर: 0</p></section>
+
+<section id="quiz" class="gamebox"><h2>❓ Quiz Game</h2><p id="question"></p><div id="answers" class="row"></div><p id="quizResult" aria-live="polite"></p><button onclick="quizStart()">नया सवाल</button></section>
+</main>
+<footer>Manish Gaming • तुम्हारी अपनी गेम वेबसाइट</footer>
+<script>
+let current='';
+function openGame(id){document.querySelectorAll('.gamebox').forEach(x=>x.style.display='none');document.getElementById(id).style.display='block';current=id;if(id==='memory')memoryStart();if(id==='snake')snakeStart();if(id==='quiz')quizStart();document.getElementById(id).scrollIntoView({behavior:'smooth',block:'start'});}
+let tapTimer, tapState='idle', tapAt=0;
+function tapStart(){clearTimeout(tapTimer);tapState='wait';let t=document.getElementById('tapTarget');t.className='wait';t.textContent='रुको...';document.getElementById('tapResult').textContent='हरी स्क्रीन का इंतज़ार करो';tapTimer=setTimeout(()=>{tapState='ready';tapAt=performance.now();t.className='ready';t.textContent='अब टैप करो!'},1200+Math.random()*2500);}
+function tapClick(){let t=document.getElementById('tapTarget'),r=document.getElementById('tapResult');if(tapState==='ready'){r.textContent='तुम्हारा समय: '+Math.round(performance.now()-tapAt)+' ms';tapState='done';t.className='';t.textContent='फिर खेलने के लिए शुरू दबाओ';}else if(tapState==='wait'){clearTimeout(tapTimer);tapState='done';r.textContent='बहुत जल्दी! फिर कोशिश करो।';t.className='';t.textContent='शुरू दबाओ';}}
+const emojis=['🍎','🚀','🐱','⚽','🌟','🍕'];
+function memoryStart(){let a=[...emojis,...emojis].sort(()=>Math.random()-.5),first=null,lock=false,matched=0;let root=document.getElementById('memory');root.innerHTML='';document.getElementById('memoryScore').textContent='मिले हुए जोड़े: 0 / 6';a.forEach((v)=>{let b=document.createElement('button');b.className='tile';b.textContent='❔';b.dataset.v=v;b.onclick=()=>{if(lock||b.textContent!=='❔')return;b.textContent=v;if(!first){first=b;return;}if(first.dataset.v===b.dataset.v){matched++;first.disabled=true;b.disabled=true;first=null;document.getElementById('memoryScore').textContent='मिले हुए जोड़े: '+matched+' / 6';}else{lock=true;let old=first;first=null;setTimeout(()=>{old.textContent='❔';b.textContent='❔';lock=false;},700);}};root.appendChild(b);});}
+const qs=[['भारत की राजधानी क्या है?',['दिल्ली','मुंबई','जयपुर'],0],['एक सप्ताह में कितने दिन होते हैं?',['5','7','10'],1],['सूरज किस दिशा से निकलता है?',['पश्चिम','उत्तर','पूर्व'],2],['2 + 3 कितना होता है?',['4','5','6'],1]];
+function quizStart(){let q=qs[Math.floor(Math.random()*qs.length)];document.getElementById('question').textContent=q[0];let a=document.getElementById('answers');a.innerHTML='';document.getElementById('quizResult').textContent='';q[1].forEach((v,i)=>{let b=document.createElement('button');b.textContent=v;b.onclick=()=>{document.getElementById('quizResult').textContent=i===q[2]?'सही जवाब! 🎉':'कोशिश अच्छी थी! सही जवाब: '+q[1][q[2]];[...a.children].forEach(x=>x.disabled=true)};a.appendChild(b);});}
+const canvas=document.getElementById('snake'),ctx=canvas.getContext('2d');let body,dir,food,score,loop;
+function snakeStart(){clearInterval(loop);body=[{x:8,y:8},{x:7,y:8},{x:6,y:8}];dir={x:1,y:0};food={x:13,y:8};score=0;document.getElementById('snakeScore').textContent='स्कोर: 0';drawSnake();loop=setInterval(stepSnake,170);}
+function setDir(x,y){if(dir.x+x===0&&dir.y+y===0)return;dir={x,y};}
+function stepSnake(){let h={x:body[0].x+dir.x,y:body[0].y+dir.y};if(h.x<0||h.y<0||h.x>=16||h.y>=16||body.some(p=>p.x===h.x&&p.y===h.y)){clearInterval(loop);document.getElementById('snakeScore').textContent='गेम खत्म! स्कोर: '+score+' — ▶️ दबाकर फिर खेलो';return;}body.unshift(h);if(h.x===food.x&&h.y===food.y){score++;document.getElementById('snakeScore').textContent='स्कोर: '+score;food={x:Math.floor(Math.random()*16),y:Math.floor(Math.random()*16)};}else body.pop();drawSnake();}
+function drawSnake(){ctx.fillStyle='#0b1220';ctx.fillRect(0,0,320,320);ctx.fillStyle='#ef4444';ctx.fillRect(food.x*20+2,food.y*20+2,16,16);ctx.fillStyle='#22c55e';body.forEach(p=>ctx.fillRect(p.x*20+1,p.y*20+1,18,18));}
+document.addEventListener('keydown',e=>{if(current!=='snake')return;let m={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]};if(m[e.key]){e.preventDefault();setDir(...m[e.key]);}});
+memoryStart();
+</script>
+</body></html>
